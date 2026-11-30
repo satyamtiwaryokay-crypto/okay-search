@@ -496,16 +496,16 @@ body.dark {
 
   <!-- TABS -->
 
-  <div class="tabs">
-    <button class="active" onclick="changeTab('All',this)">All</button>
-    <button onclick="changeTab('Images',this)">Images</button>
-    <button onclick="changeTab('Videos',this)">Videos</button>
-    <button onclick="changeTab('News',this)">News</button>
-    <button onclick="changeTab('X',this)">X</button>
-    <button onclick="changeTab('Instagram',this)">Instagram</button>
-    <button onclick="changeTab('Threads',this)">Threads</button>
-    <button onclick="changeTab('Trends',this)">Trends</button>
-  </div>
+ <div class="tabs">
+  <button class="active" onclick="changeTab('AI Mode', this)">AI Mode</button>
+  <button onclick="changeTab('All', this)">All</button>
+  <button onclick="changeTab('Images', this)">Images</button>
+  <button onclick="changeTab('Shopping', this)">Shopping</button>
+  <button onclick="changeTab('News', this)">News</button>
+  <button onclick="changeTab('Videos', this)">Videos</button>
+  <button onclick="changeTab('Forums', this)">Forums</button>
+  <button onclick="changeTab('More', this)">More ▾</button>
+</div>
 
   <div id="loading">Searching...</div>
   <div id="results"></div>
@@ -527,11 +527,11 @@ let searchNumber = 0;
 /* SEARCH */
 
 async function searchWeb(queryOverride) {
-
   const home = document.getElementById("homePage");
   const page = document.getElementById("resultsPage");
 
-  const query = (queryOverride ||
+  const query = (
+    queryOverride ||
     (page.style.display === "block"
       ? document.getElementById("resultsInput").value
       : document.getElementById("searchInput").value)
@@ -543,24 +543,24 @@ async function searchWeb(queryOverride) {
   }
 
   currentQuery = query;
-  currentTab = "All";
+  currentTab = "AI Mode";
 
   home.style.display = "none";
   page.style.display = "block";
-
   document.getElementById("resultsInput").value = query;
 
-  document.querySelectorAll(".tabs button").forEach((b,i) => {
-    b.classList.toggle("active", i === 0);
-  });
-
-  await fetchResults(query);
+  setActiveTab("AI Mode");
+  await fetchResults(query, "ai");
 }
 
-/* FETCH RESULTS */
+function setActiveTab(tab) {
+  document.querySelectorAll(".tabs button").forEach(button => {
+    const name = button.textContent.trim().replace(" ▾", "");
+    button.classList.toggle("active", name === tab);
+  });
+}
 
-async function fetchResults(query) {
-
+async function fetchResults(query, mode = "all") {
   const number = ++searchNumber;
   const loading = document.getElementById("loading");
   const results = document.getElementById("results");
@@ -569,13 +569,15 @@ async function fetchResults(query) {
   loading.style.display = "block";
 
   try {
-
     const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({query: query})
+      body: JSON.stringify({
+        query: query,
+        mode: mode
+      })
     });
 
     const data = await response.json();
@@ -585,55 +587,69 @@ async function fetchResults(query) {
     loading.style.display = "none";
 
     if (!response.ok || data.error) {
-      results.textContent = "Search error: " +
-        (data.error || "Please try again.");
+      results.textContent =
+        "Search error: " + (data.error || "Please try again.");
       return;
     }
 
     currentData = data;
     renderResults();
 
-  } catch(error) {
-
+  } catch (error) {
     if (number !== searchNumber) return;
 
     loading.style.display = "none";
-    results.textContent =
-      "Unable to connect to Okay Search API.";
-
+    results.textContent = "Unable to connect to Okay Search API.";
     console.error(error);
   }
 }
 
-/* TABS */
-
 function changeTab(tab, button) {
+  if (tab === "More") {
+    const options = [
+      "AI Mode",
+      "All",
+      "Images",
+      "Shopping",
+      "News",
+      "Videos",
+      "Forums"
+    ];
 
-  currentTab = tab;
+    const choice = prompt(
+      "Choose a search type:\n" + options.join(", "),
+      "All"
+    );
 
-  document.querySelectorAll(".tabs button").forEach(b => {
-    b.classList.remove("active");
-  });
+    if (!choice) return;
 
-  button.classList.add("active");
+    const selected = options.find(
+      option => option.toLowerCase() === choice.trim().toLowerCase()
+    );
 
-  if (tab === "All" || tab === "Images") {
-    renderResults();
-    return;
+    if (!selected) {
+      alert("Please enter: " + options.join(", "));
+      return;
+    }
+
+    tab = selected;
   }
 
-  const queries = {
-    Videos: currentQuery + " videos",
-    News: currentQuery + " latest news",
-    X: currentQuery + " latest trending posts on X",
-    Instagram: currentQuery + " latest Instagram posts",
-    Threads: currentQuery + " latest Threads posts",
-    Trends: currentQuery + " trending topics"
+  currentTab = tab;
+  setActiveTab(tab);
+
+  const modes = {
+    "AI Mode": "ai",
+    "All": "all",
+    "Images": "images",
+    "Shopping": "shopping",
+    "News": "news",
+    "Videos": "videos",
+    "Forums": "forums"
   };
 
-  fetchResults(queries[tab]);
+  fetchResults(currentQuery, modes[tab] || "all");
 }
-
 /* RENDER RESULTS */
 
 function renderResults() {
@@ -642,6 +658,20 @@ function renderResults() {
   results.innerHTML = "";
 
   if (!currentData) return;
+  if (currentTab === "AI Mode" && currentData.answer) {
+  const answer = document.createElement("section");
+  answer.className = "result-card";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "AI Overview";
+
+  const text = document.createElement("p");
+  text.className = "result-description";
+  text.textContent = currentData.answer;
+
+  answer.append(heading, text);
+  results.appendChild(answer);
+}
 
   if (currentTab === "Images") {
     renderImages(results);
