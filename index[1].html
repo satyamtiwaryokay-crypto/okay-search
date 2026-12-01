@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Okay Search - Search the Web</title>
+
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://satyamtiwaryokay-crypto.github.io/okay-search/">
+<meta name="theme-color" content="#f7f7ff">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #202124;
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(120, 100, 255, 0.20), transparent 38%),
+    radial-gradient(ellipse at 85% 20%, rgba(0, 200, 220, 0.18), transparent 35%),
+    radial-gradient(ellipse at 50% 90%, rgba(255, 170, 100, 0.18), transparent 42%),
+    linear-gradient(135deg, #f7f7ff, #eefaff 55%, #fff7f0);
+  background-attachment: fixed;
+  transition: background 0.3s, color 0.3s;
+}
+
+body.dark {
+  color: #f5f5f7;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(120, 90, 255, 0.25), transparent 38%),
+    radial-gradient(ellipse at 85% 20%, rgba(0, 190, 220, 0.16), transparent 35%),
+    linear-gradient(135deg, #11121b, #151a27 55%, #1d1824);
+  background-attachment: fixed;
+}
+
+/* ORIGINAL OKAY LOGO */
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 64px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  line-height: 1;
+  margin-bottom: 30px;
+  transform: scaleX(.92);
+}
+
+.logo .o, .small-logo .o { color: #e53935; }
+.logo .k, .small-logo .k { color: #4285f4; }
+.logo .a, .small-logo .a { color: #fbbc05; }
+.logo .y, .small-logo .y { color: #34a853; }
+
+.small-logo {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  transform: scaleX(.92);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* HOME PAGE */
+
+#homePage {
+  min-height: 100vh;
+  text-align: center;
+  padding-top: 120px;
+}
+
+/* ORIGINAL SEARCH BOX */
+
+.search-box {
+  width: min(650px, 92%);
+  height: 56px;
+  margin: auto;
+  border: 1px solid #dfe1e5;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  transition: .2s;
+}
+
+.search-box:hover {
+  box-shadow: 0 3px 12px rgba(0,0,0,.18);
+}
+
+.dark .search-box {
+  background: #303134;
+  border-color: #5f6368;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #202124;
+  font-size: 17px;
+  padding: 0 8px;
+}
+
+.dark .search-box input { color: white; }
+
+/* ORIGINAL SVG ICONS */
+
+.icon-button {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-button:hover { background: #f1f3f4; }
+
+.dark .icon-button:hover { background: #3c4043; }
+
+.icon-button svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* SEARCH BUTTON */
+
+.search-button {
+  margin-top: 25px;
+  padding: 11px 25px;
+  border: none;
+  border-radius: 6px;
+  background: #202124;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.search-button:hover { background: #000; }
+
+/* DARK MODE */
+
+.top-buttons {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 5;
+}
+
+.top-buttons button {
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+/* RESULTS PAGE */
+
+#resultsPage {
+  display: none;
+  min-height: 100vh;
+}
+
+.results-top {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  padding: 18px 4%;
+  border-bottom: 1px solid #eee;
+}
+
+.dark .results-top { border-color: #5f6368; }
+
+.result-search {
+  width: min(650px, 100%);
+}
+
+.result-search .search-box {
+  width: 100%;
+  margin: 0;
+}
+
+/* RESULT TABS */
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  padding: 0 4%;
+  border-bottom: 1px solid #eee;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.dark .tabs { border-color: #5f6368; }
+
+.tabs button {
+  border: none;
+  background: transparent;
+  padding: 15px 4px;
+  color: #5f6368;
+  font-size: 14px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+
+.dark .tabs button { color: #bdc1c6; }
+
+.tabs button.active {
+  color: #1a73e8;
+  border-bottom-color: #1a73e8;
+}
+
+/* RESULTS CONTENT */
+
+#results {
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 0 4%;
+}
+
+.result-count {
+  color: #70757a;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.dark .result-count { color: #bdc1c6; }
+
+/* WEBSITE CARDS */
+
+.result-card {
+  max-width: 760px;
+  padding: 17px 0;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.dark .result-card { border-color: #5f6368; }
+
+.site-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.favicon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.site-name {
+  font-size: 14px;
+}
+
+.result-url {
+  color: #70757a;
+  font-size: 12px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.result-title {
+  display: block;
+  font-size: 20px;
+  color: #1a0dab;
+  text-decoration: none;
+  margin: 5px 0;
+}
+
+.dark .result-title { color: #8ab4f8; }
+
+.result-title:hover { text-decoration: underline; }
+
+.result-description {
+  margin: 5px 0;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #4d5156;
+}
+
+.dark .result-description { color: #bdc1c6; }
+
+/* RESULT THUMBNAILS */
+
+.result-image {
+  width: 150px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+
+/* IMAGE GALLERY */
+
+.image-heading {
+  font-size: 21px;
+  margin: 25px 0 15px;
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.image-card {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f3f4;
+  color: #202124;
+}
+
+.image-card a { color: inherit; text-decoration: none; }
+
+.image-card img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.image-card p {
+  padding: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* LOADING */
+
+#loading {
+  display: none;
+  text-align: center;
+  padding: 35px;
+  color: #70757a;
+}
+
+.empty-message {
+  padding: 25px 0;
+  color: #70757a;
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.video-card {
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.dark .video-card {
+  border-color: #5f6368;
+  background: #303134;
+}
+
+.video-card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.video-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.video-card h3 {
+  margin: 10px 12px 5px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.video-card p {
+  margin: 0 12px 12px;
+  color: #70757a;
+  font-size: 13px;
+}
+
+.dark .video-card p {
+  color: #bdc1c6;
+}
+/* MOBILE */
+
+@media(max-width:600px) {
+  #homePage { padding-top: 100px; }
+
+  .logo { font-size: 55px; }
+
+  .search-box { height: 53px; }
+
+  .search-box input { font-size: 16px; }
+
+  .results-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 14px 15px;
+  }
+
+  .small-logo { font-size: 42px; }
+
+  .result-search { width: 100%; }
+
+  .tabs {
+    padding: 0 15px;
+    gap: 19px;
+  }
+
+  #results { padding: 0 16px; }
+
+  .image-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .image-card img { height: 130px; }
+
+  .result-title { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-buttons">
+  <button onclick="toggleDarkMode()" title="Dark Mode">◐</button>
+</div>
+
+<!-- HOME PAGE -->
+
+<div id="homePage">
+
+  <div class="logo">
+    <span class="o">O</span><span class="k">k</span><span class="a">a</span><span class="y">y</span>
+  </div>
+
+  <div class="search-box">
+
+    <button class="icon-button" onclick="searchWeb()" title="Search">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+      </svg>
+    </button>
+
+    <input id="searchInput"
+      type="text"
+      placeholder="Search the web..."
+      onkeydown="handleEnter(event)">
+
+    <button class="icon-button" onclick="voiceSearch()" title="Voice Search">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+        <path d="M5 11a7 7 0 0 0 14 0"></path>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
+        <line x1="8" y1="22" x2="16" y2="22"></line>
+      </svg>
+    </button>
+
+    <button class="icon-button" onclick="lensSearch()" title="Lens">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V5a1 1 0 0 1 1-1h3"></path>
+        <path d="M16 4h3a1 1 0 0 1 1 1v3"></path>
+        <path d="M20 16v3a1 1 0 0 1-1 1h-3"></path>
+        <path d="M8 20H5a1 1 0 0 1-1-1v-3"></path>
+        <circle cx="12" cy="12" r="4"></circle>
+      </svg>
+    </button>
+
+  </div>
+
+  <button class="search-button" onclick="searchWeb()">Search</button>
+
+</div>
+
+<!-- RESULTS PAGE -->
+
+<div id="resultsPage">
+
+  <div class="results-top">
+
+    <div class="small-logo" onclick="goHome()">
+      <span class="o">O</span><span class="k">k</span><span class="a">a</span><span class="y">y</span>
+    </div>
+
+    <div class="result-search">
+
+      <div class="search-box">
+
+        <button class="icon-button" onclick="searchWeb()" title="Search">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+
+        <input id="resultsInput"
+          type="text"
+          placeholder="Search..."
+          onkeydown="handleResultsEnter(event)">
+
+        <button class="icon-button" onclick="voiceSearch()" title="Voice Search">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+        </button>
+
+        <button class="icon-button" onclick="lensSearch()" title="Lens">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3"></path>
+            <path d="M16 4h3a1 1 0 0 1 1 1v3"></path>
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3"></path>
+            <path d="M8 20H5a1 1 0 0 1-1-1v-3"></path>
+            <circle cx="12" cy="12" r="4"></circle>
+          </svg>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+
+ <div class="tabs">
+  <button class="active" onclick="changeTab('AI Mode', this)">AI Mode</button>
+  <button onclick="changeTab('All', this)">All</button>
+  <button onclick="changeTab('Images', this)">Images</button>
+  <button onclick="changeTab('Shopping', this)">Shopping</button>
+  <button onclick="changeTab('News', this)">News</button>
+  <button onclick="changeTab('Videos', this)">Videos</button>
+  <button onclick="changeTab('Forums', this)">Forums</button>
+  <button onclick="changeTab('More', this)">More ▾</button>
+</div>
+
+  <div id="loading">Searching...</div>
+  <div id="results"></div>
+
+</div>
+
+<script>
+
+/* CLOUDFLARE WORKER */
+
+const API_URL =
+"https://okay-search-api.satyamtiwaryokay.workers.dev";
+
+let currentData = null;
+let currentQuery = "";
+let currentTab = "All";
+let searchNumber = 0;
+
+/* SEARCH */
+
+async function searchWeb(queryOverride) {
+  const home = document.getElementById("homePage");
+  const page = document.getElementById("resultsPage");
+
+  const query = (
+    queryOverride ||
+    (page.style.display === "block"
+      ? document.getElementById("resultsInput").value
+      : document.getElementById("searchInput").value)
+  ).trim();
+
+  if (!query) {
+    alert("Please enter something to search.");
+    return;
+  }
+
+  currentQuery = query;
+  currentTab = "AI Mode";
+
+  home.style.display = "none";
+  page.style.display = "block";
+  document.getElementById("resultsInput").value = query;
+
+  setActiveTab("AI Mode");
+  await fetchResults(query, "ai");
+}
+
+function setActiveTab(tab) {
+  document.querySelectorAll(".tabs button").forEach(button => {
+    const name = button.textContent.trim().replace(" ▾", "");
+    button.classList.toggle("active", name === tab);
+  });
+}
+
+async function fetchResults(query, mode = "all") {
+  const number = ++searchNumber;
+  const loading = document.getElementById("loading");
+  const results = document.getElementById("results");
+
+  results.innerHTML = "";
+  loading.style.display = "block";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        query: query,
+        mode: mode
+      })
+    });
+
+    const data = await response.json();
+
+    if (number !== searchNumber) return;
+
+    loading.style.display = "none";
+
+    if (!response.ok || data.error) {
+      results.textContent =
+        "Search error: " + (data.error || "Please try again.");
+      return;
+    }
+
+    currentData = data;
+    renderResults();
+
+  } catch (error) {
+    if (number !== searchNumber) return;
+
+    loading.style.display = "none";
+    results.textContent = "Unable to connect to Okay Search API.";
+    console.error(error);
+  }
+}
+
+function changeTab(tab, button) {
+  if (tab === "More") {
+    const options = [
+      "AI Mode",
+      "All",
+      "Images",
+      "Shopping",
+      "News",
+      "Videos",
+      "Forums"
+    ];
+
+    const choice = prompt(
+      "Choose a search type:\n" + options.join(", "),
+      "All"
+    );
+
+    if (!choice) return;
+
+    const selected = options.find(
+      option => option.toLowerCase() === choice.trim().toLowerCase()
+    );
+
+    if (!selected) {
+      alert("Please enter: " + options.join(", "));
+      return;
+    }
+
+    tab = selected;
+  }
+
+  currentTab = tab;
+  setActiveTab(tab);
+
+  const modes = {
+    "AI Mode": "ai",
+    "All": "all",
+    "Images": "images",
+    "Shopping": "shopping",
+    "News": "news",
+    "Videos": "videos",
+    "Forums": "forums"
+  };
+
+  fetchResults(currentQuery, modes[tab] || "all");
+}
+/* RENDER RESULTS */
+
+function renderResults() {
+  const results = document.getElementById("results");
+  results.innerHTML = "";
+
+  if (!currentData) return;
+
+  if (currentTab === "AI Mode" && currentData.answer) {
+    const answer = document.createElement("section");
+    answer.className = "result-card";
+    const heading = document.createElement("h2");
+    heading.textContent = "AI Overview";
+    const text = document.createElement("p");
+    text.className = "result-description";
+    text.textContent = currentData.answer;
+    answer.append(heading, text);
+    results.appendChild(answer);
+  }
+
+  if (currentTab === "Videos") {
+    renderVideos(results);
+    return;
+  }
+
+  if (currentTab === "Images") {
+    renderImages(results);
+    return;
+  }
+
+  const items = currentData.results || [];
+  if (!items.length) {
+    if (!(currentTab === "AI Mode" && currentData.answer)) {
+      results.textContent = "No results found.";
+    }
+    return;
+  }
+
+  const count = document.createElement("div");
+  count.className = "result-count";
+  count.textContent = "Search results for " + currentQuery;
+  results.appendChild(count);
+
+  if (currentTab === "All" && currentData.images && currentData.images.length) {
+    const heading = document.createElement("h2");
+    heading.className = "image-heading";
+    heading.textContent = "Images";
+    results.appendChild(heading);
+    addImageGrid(results, currentData.images.slice(0, 4));
+  }
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "result-card";
+    const info = document.createElement("div");
+    info.className = "site-info";
+    const favicon = document.createElement("img");
+    favicon.className = "favicon";
+    favicon.alt = "";
+    const domain = getDomain(item.url);
+    favicon.src = item.favicon || (domain !== "Website"
+      ? "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=64"
+      : "");
+    favicon.onerror = () => { favicon.style.display = "none"; };
+    const details = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "site-name";
+    name.textContent = domain;
+    const url = document.createElement("div");
+    url.className = "result-url";
+    url.textContent = item.url || "";
+    details.append(name, url);
+    info.append(favicon, details);
+    const title = document.createElement("a");
+    title.className = "result-title";
+    title.textContent = item.title || "Untitled";
+    title.href = safeURL(item.url);
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
+    const description = document.createElement("p");
+    description.className = "result-description";
+    description.textContent = item.content || "";
+    card.append(info, title, description);
+    if (item.image_url) {
+      const image = document.createElement("img");
+      image.className = "result-image";
+      image.src = item.image_url;
+      image.alt = item.title || "";
+      image.loading = "lazy";
+      image.onerror = () => image.remove();
+      card.appendChild(image);
+    }
+    results.appendChild(card);
+  });
+}
+/* IMAGE GALLERY */
+  function renderVideos(container) {
+  const videos = currentData?.videos || [];
+
+  if (!videos.length) {
+    container.textContent = "Is search ke liye videos nahi mile.";
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "video-grid";
+
+  videos.forEach(video => {
+    const card = document.createElement("div");
+    card.className = "video-card";
+
+    const link = document.createElement("a");
+    link.href = safeURL(video.url);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    if (video.thumbnail) {
+      const image = document.createElement("img");
+      image.src = video.thumbnail;
+      image.alt = video.title || "Video thumbnail";
+      image.loading = "lazy";
+      link.appendChild(image);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = video.title || "YouTube video";
+
+    const channel = document.createElement("p");
+    channel.textContent = video.channelTitle || "YouTube";
+
+    link.append(title, channel);
+    card.appendChild(link);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
+
+function addImageGrid(container, images) {
+
+  const grid = document.createElement("div");
+  grid.className = "image-grid";
+
+  images.forEach(item => {
+
+    if (!item.url) return;
+
+    const card = document.createElement("div");
+    card.className = "image-card";
+
+    const link = document.createElement("a");
+    link.href = safeURL(item.url);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    const image = document.createElement("img");
+    image.src = item.url;
+    image.alt = item.description || currentQuery;
+    image.loading = "lazy";
+
+    image.onerror = () => card.remove();
+
+    link.appendChild(image);
+    card.appendChild(link);
+
+    if (item.description) {
+      const text = document.createElement("p");
+      text.textContent = item.description;
+      card.appendChild(text);
+    }
+
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
+
+function renderImages(container) {
+
+  const images = currentData?.images || [];
+
+  if (!images.length) {
+    container.textContent =
+      "No images found for this search.";
+    return;
+  }
+
+  const heading = document.createElement("h2");
+  heading.className = "image-heading";
+  heading.textContent = "Images for " + currentQuery;
+
+  container.appendChild(heading);
+  addImageGrid(container, images);
+}
+
+/* HELPERS */
+
+function getDomain(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./,"");
+  } catch {
+    return "Website";
+  }
+}
+
+function safeURL(url) {
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.protocol === "https:" ||
+        parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch {}
+
+  return "#";
+}
+
+/* ENTER */
+
+function handleEnter(event) {
+  if (event.key === "Enter") searchWeb();
+}
+
+function handleResultsEnter(event) {
+  if (event.key === "Enter") searchWeb();
+}
+
+/* VOICE SEARCH */
+
+function voiceSearch() {
+
+  const Speech =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    alert("Voice search is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new Speech();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+
+  recognition.onresult = function(event) {
+
+    const text = event.results[0][0].transcript;
+
+    if (document.getElementById("resultsPage")
+        .style.display === "block") {
+      document.getElementById("resultsInput").value = text;
+    } else {
+      document.getElementById("searchInput").value = text;
+    }
+
+    searchWeb(text);
+  };
+
+  recognition.start();
+}
+
+/* LENS */
+
+function lensSearch() {
+  alert("Lens search will be connected in the next step.");
+}
+
+/* DARK MODE */
+
+function toggleDarkMode() {
+  document.body.classList.toggle("dark");
+}
+
+/* HOME */
+
+function goHome() {
+  document.getElementById("resultsPage").style.display = "none";
+  document.getElementById("homePage").style.display = "block";
+  document.getElementById("searchInput").focus();
+}
+
+/* START */
+
+document.getElementById("searchInput").focus();
+
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("App setup failed:", error);
+    });
+  });
+}</script>
+
+</body>
+</html>

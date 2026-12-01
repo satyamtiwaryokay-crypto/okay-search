@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#fff"/>
+  <text x="256" y="303" text-anchor="middle" font-family="Georgia,serif" font-size="184" font-weight="700" letter-spacing="8">
+    <tspan fill="#e53935">O</tspan><tspan fill="#4285f4">k</tspan><tspan fill="#fbbc05">a</tspan><tspan fill="#34a853">y</tspan>
+  </text>
+  <circle cx="378" cy="365" r="44" fill="none" stroke="#202124" stroke-width="20"/>
+  <path d="m410 397 48 48" fill="none" stroke="#202124" stroke-width="20" stroke-linecap="round"/>
+</svg>

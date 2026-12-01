@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Okay Search",
+  "short_name": "Okay Search",
+  "description": "Search the web with Okay Search",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7ff",
+  "theme_color": "#f7f7ff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
