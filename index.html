@@ -706,33 +706,32 @@ function changeTab(tab, button) {
   fetchResults(currentQuery, modes[tab] || "all");
 }
 /* RENDER RESULTS */
-
-function renderResults() {
-
+  function renderResults() {
   const results = document.getElementById("results");
   results.innerHTML = "";
 
   if (!currentData) return;
- 
-}
+
   if (currentTab === "AI Mode" && currentData.answer) {
-  const answer = document.createElement("section");
-  answer.className = "result-card";
+    const answer = document.createElement("section");
+    answer.className = "result-card";
 
-  const heading = document.createElement("h2");
-  heading.textContent = "AI Overview";
+    const heading = document.createElement("h2");
+    heading.textContent = "AI Overview";
 
-  const text = document.createElement("p");
-  text.className = "result-description";
-  text.textContent = currentData.answer;
+    const text = document.createElement("p");
+    text.className = "result-description";
+    text.textContent = currentData.answer;
 
-  answer.append(heading, text);
-  results.appendChild(answer);
-}
-if (currentTab === "Videos") {
-  renderVideos(results);
-  return;
-}
+    answer.append(heading, text);
+    results.appendChild(answer);
+  }
+
+  if (currentTab === "Videos") {
+    renderVideos(results);
+    return;
+  }
+
   if (currentTab === "Images") {
     renderImages(results);
     return;
@@ -741,7 +740,9 @@ if (currentTab === "Videos") {
   const items = currentData.results || [];
 
   if (!items.length) {
-    results.textContent = "No results found.";
+    if (!(currentTab === "AI Mode" && currentData.answer)) {
+      results.textContent = "No results found.";
+    }
     return;
   }
 
@@ -750,20 +751,20 @@ if (currentTab === "Videos") {
   count.textContent = "Search results for " + currentQuery;
   results.appendChild(count);
 
-  if (currentTab === "All" &&
-      currentData.images &&
-      currentData.images.length) {
-
+  if (
+    currentTab === "All" &&
+    currentData.images &&
+    currentData.images.length
+  ) {
     const heading = document.createElement("h2");
     heading.className = "image-heading";
     heading.textContent = "Images";
 
     results.appendChild(heading);
-    addImageGrid(results, currentData.images.slice(0,4));
+    addImageGrid(results, currentData.images.slice(0, 4));
   }
 
   items.forEach(item => {
-
     const card = document.createElement("div");
     card.className = "result-card";
 
@@ -796,8 +797,8 @@ if (currentTab === "Videos") {
     url.className = "result-url";
     url.textContent = item.url || "";
 
-    details.append(name,url);
-    info.append(favicon,details);
+    details.append(name, url);
+    info.append(favicon, details);
 
     const title = document.createElement("a");
     title.className = "result-title";
@@ -810,18 +811,15 @@ if (currentTab === "Videos") {
     description.className = "result-description";
     description.textContent = item.content || "";
 
-    card.append(info,title,description);
+    card.append(info, title, description);
 
     if (item.image_url) {
-
       const image = document.createElement("img");
       image.className = "result-image";
       image.src = item.image_url;
       image.alt = item.title || "";
       image.loading = "lazy";
-
       image.onerror = () => image.remove();
-
       card.appendChild(image);
     }
 
