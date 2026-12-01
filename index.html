@@ -351,7 +351,52 @@ body.dark {
   padding: 25px 0;
   color: #70757a;
 }
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
 
+.video-card {
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.dark .video-card {
+  border-color: #5f6368;
+  background: #303134;
+}
+
+.video-card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.video-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.video-card h3 {
+  margin: 10px 12px 5px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.video-card p {
+  margin: 0 12px 12px;
+  color: #70757a;
+  font-size: 13px;
+}
+
+.dark .video-card p {
+  color: #bdc1c6;
+}
 /* MOBILE */
 
 @media(max-width:600px) {
@@ -668,6 +713,10 @@ function renderResults() {
   results.innerHTML = "";
 
   if (!currentData) return;
+  if (currentTab === "Videos") {
+  renderVideos(results);
+  return;
+}
   if (currentTab === "AI Mode" && currentData.answer) {
   const answer = document.createElement("section");
   answer.className = "result-card";
@@ -780,6 +829,47 @@ function renderResults() {
 }
 
 /* IMAGE GALLERY */
+  function renderVideos(container) {
+  const videos = currentData?.videos || [];
+
+  if (!videos.length) {
+    container.textContent = "Is search ke liye videos nahi mile.";
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "video-grid";
+
+  videos.forEach(video => {
+    const card = document.createElement("div");
+    card.className = "video-card";
+
+    const link = document.createElement("a");
+    link.href = safeURL(video.url);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    if (video.thumbnail) {
+      const image = document.createElement("img");
+      image.src = video.thumbnail;
+      image.alt = video.title || "Video thumbnail";
+      image.loading = "lazy";
+      link.appendChild(image);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = video.title || "YouTube video";
+
+    const channel = document.createElement("p");
+    channel.textContent = video.channelTitle || "YouTube";
+
+    link.append(title, channel);
+    card.appendChild(link);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
 
 function addImageGrid(container, images) {
 
