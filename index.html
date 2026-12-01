@@ -713,9 +713,7 @@ function renderResults() {
   results.innerHTML = "";
 
   if (!currentData) return;
-  if (currentTab === "Videos") {
-  renderVideos(results);
-  return;
+ 
 }
   if (currentTab === "AI Mode" && currentData.answer) {
   const answer = document.createElement("section");
@@ -731,7 +729,10 @@ function renderResults() {
   answer.append(heading, text);
   results.appendChild(answer);
 }
-
+if (currentTab === "Videos") {
+  renderVideos(results);
+  return;
+}
   if (currentTab === "Images") {
     renderImages(results);
     return;
